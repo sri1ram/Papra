@@ -390,6 +390,14 @@ function setupUpdateDocumentRoute({ app, db, eventServices }: RouteDefinitionCon
       organizationId: organizationIdSchema,
       documentId: documentIdSchema,
     })),
+    validateJsonBody(z.object({
+      name: z.string().min(1).max(255).optional(),
+      content: z.string().optional(),
+      documentDate: z.coerce.date().nullable().optional(),
+      notes: z.string().max(10000).nullable().optional(),
+    }).refine(data => data.name !== undefined || data.content !== undefined || data.documentDate !== undefined || data.notes !== undefined, {
+      message: 'At least one of \'name\', \'content\', \'documentDate\', or \'notes\' must be provided',
+    })),
     validateJsonBody(updateDocumentBodySchema),
     async (context) => {
       const { userId } = getUser({ context });

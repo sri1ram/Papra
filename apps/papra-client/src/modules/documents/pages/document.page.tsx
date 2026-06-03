@@ -19,6 +19,7 @@ import { Separator } from '@/modules/ui/components/separator';
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from '@/modules/ui/components/tabs';
 import { DocumentContentEditionPanel } from '../components/document-content-edition-panel.component';
 import { DocumentDatePicker } from '../components/document-date-picker.component';
+import { DocumentNotesEditionPanel } from '../components/document-notes-edition-panel.component';
 import { DocumentPreview } from '../components/document-preview.component';
 import { DocumentOpenWithDropdownItems } from '../components/open-with.component';
 import { useRenameDocumentDialog } from '../components/rename-document-button.component';
@@ -287,6 +288,70 @@ export const DocumentPage: Component = () => {
                     </TabsList>
 
                     <TabsContent value="info">
+                      <KeyValues data={[
+                        {
+                          label: t('documents.info.id'),
+                          value: getDocument().id,
+                          icon: 'i-tabler-id',
+                        },
+                        {
+                          label: t('documents.info.name'),
+                          value: (
+                            <Button
+                              variant="ghost"
+                              class="flex items-center gap-2 group bg-transparent! p-0 h-auto text-left"
+                              onClick={() => openRenameDialog({
+                                documentId: getDocument().id,
+                                organizationId: params.organizationId,
+                                documentName: getDocument().name,
+                              })}
+                            >
+                              {getDocument().name}
+
+                              <div class="i-tabler-pencil size-4 text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" />
+                            </Button>
+                          ),
+                          icon: 'i-tabler-file-text',
+                        },
+                        {
+                          label: t('documents.info.type'),
+                          value: getDocument().mimeType,
+                          icon: 'i-tabler-file-unknown',
+                        },
+                        {
+                          label: t('documents.info.size'),
+                          value: formatBytes({ bytes: getDocument().originalSize, base: 1000 }),
+                          icon: 'i-tabler-weight',
+                        },
+                        {
+                          label: t('documents.info.document-date'),
+                          value: <DocumentDatePicker document={getDocument()} organizationId={params.organizationId} />,
+                          icon: 'i-tabler-calendar-event',
+                        },
+                        {
+                          label: t('documents.info.created-at'),
+                          value: formatRelativeTime(getDocument().createdAt),
+                          icon: 'i-tabler-calendar',
+                        },
+                        {
+                          label: t('documents.info.updated-at'),
+                          value: getDocument().updatedAt ? formatRelativeTime(getDocument().updatedAt!) : <span class="text-muted-foreground">{t('documents.info.never')}</span>,
+                          icon: 'i-tabler-calendar',
+                        },
+                      ]}
+                      />
+
+                      <Separator class="my-4" />
+
+                      <p class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
+                        <div class="i-tabler-notes size-4" />
+                        {t('documents.info.notes')}
+                      </p>
+                      <DocumentNotesEditionPanel
+                        documentId={getDocument().id}
+                        organizationId={params.organizationId}
+                        notes={getDocument().notes}
+                      />
                       <div class="grid grid-cols-[max-content_1fr]">
                         <KeyValues data={[
                           {
